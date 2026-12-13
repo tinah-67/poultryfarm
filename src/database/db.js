@@ -191,7 +191,7 @@ const compactSalesTable = () => {
                 )
                 SELECT -egg_sale_id, batch_id, 'eggs', eggs_sold, price_per_egg,
                        COALESCE(total_revenue, eggs_sold * price_per_egg, 0),
-                       sale_date, deleted_at, 0
+                        sale_date, deleted_at, 0
                 FROM egg_sales`);
                 steps.push('DROP TABLE egg_sales');
               }
@@ -215,8 +215,8 @@ const compactSalesTable = () => {
                     total_revenue, sale_date, deleted_at, synced
                   )
                   SELECT sale_id, batch_id, COALESCE(NULLIF(sale_type, ''), 'birds'),
-                         quantity_sold, unit_price, total_revenue, sale_date,
-                         deleted_at, synced
+                        quantity_sold, unit_price, total_revenue, sale_date,
+                        deleted_at, synced
                   FROM sales`,
                   'DROP TABLE sales',
                   'ALTER TABLE sales_compact RENAME TO sales',
@@ -837,8 +837,8 @@ export const updateUserRecoveryQuestion = (
   db.transaction(tx => {
     tx.executeSql(
       `UPDATE users
-       SET recovery_question = ?, recovery_answer = ?, synced = 0
-       WHERE user_id = ?`,
+        SET recovery_question = ?, recovery_answer = ?, synced = 0
+        WHERE user_id = ?`,
       [
         normalizeRecoveryQuestion(recoveryQuestion) || null,
         normalizeRecoveryAnswer(recoveryAnswer) || null,
@@ -862,8 +862,8 @@ export const updateUserPassword = (userId, password, callback) => {
   db.transaction(tx => {
     tx.executeSql(
       `UPDATE users
-       SET password = ?, synced = 0
-       WHERE user_id = ?`,
+        SET password = ?, synced = 0
+        WHERE user_id = ?`,
       [password, userId],
       () => {
         console.log('User password updated');
@@ -1126,8 +1126,8 @@ export const getNotificationDeliveryLog = (notificationIds, callback) => {
   db.transaction(tx => {
     tx.executeSql(
       `SELECT notification_id, delivered_at
-       FROM notification_delivery_log
-       WHERE notification_id IN (${placeholders})`,
+        FROM notification_delivery_log
+        WHERE notification_id IN (${placeholders})`,
       notificationIds,
       (_, result) => {
         const entries = rowsToArray(result.rows).reduce((accumulator, row) => {
@@ -1160,7 +1160,7 @@ export const saveNotificationDeliveries = (notificationIds, callback) => {
       notificationIds.forEach(notificationId => {
         tx.executeSql(
           `INSERT OR REPLACE INTO notification_delivery_log (notification_id, delivered_at)
-           VALUES (?, ?)`,
+            VALUES (?, ?)`,
           [notificationId, deliveredAt],
         );
       });
@@ -1217,23 +1217,23 @@ export const saveNotificationInboxItems = (userId, items, callback) => {
 
         tx.executeSql(
           `INSERT OR IGNORE INTO notification_inbox
-           (notification_id, user_id, title, detail, type, severity, farm_name, farm_location, batch_label, batch_id, delivered_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            (notification_id, user_id, title, detail, type, severity, farm_name, farm_location, batch_label, batch_id, delivered_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           values,
         );
 
         tx.executeSql(
           `UPDATE notification_inbox
-           SET user_id = ?,
-               title = ?,
-               detail = ?,
-               type = ?,
-               severity = ?,
-               farm_name = ?,
-               farm_location = ?,
-               batch_label = ?,
-               batch_id = ?
-           WHERE notification_id = ?`,
+            SET user_id = ?,
+                title = ?,
+                detail = ?,
+                type = ?,
+                severity = ?,
+                farm_name = ?,
+                farm_location = ?,
+                batch_label = ?,
+                batch_id = ?
+            WHERE notification_id = ?`,
           [
             userId,
             title,
@@ -1278,9 +1278,9 @@ export const getNotificationInboxItems = (userId, callback) => {
               batch_id,
               delivered_at,
               read_at
-       FROM notification_inbox
-       ${hasUserId ? 'WHERE user_id = ?' : ''}
-       ORDER BY delivered_at DESC, notification_id DESC`,
+        FROM notification_inbox
+        ${hasUserId ? 'WHERE user_id = ?' : ''}
+        ORDER BY delivered_at DESC, notification_id DESC`,
       hasUserId ? [normalizedUserId] : [],
       (_, result) => {
         const items = rowsToArray(result.rows).map(row => ({
@@ -1323,8 +1323,8 @@ export const markNotificationInboxItemRead = (notificationId, callback) => {
   db.transaction(tx => {
     tx.executeSql(
       `UPDATE notification_inbox
-       SET read_at = COALESCE(read_at, ?)
-       WHERE notification_id = ?`,
+        SET read_at = COALESCE(read_at, ?)
+        WHERE notification_id = ?`,
       [readAt, normalizedNotificationId],
       () => {
         callback && callback(readAt);
@@ -1706,10 +1706,10 @@ const resolveFeedRecordCosts = (tx, batch_id, records, callback) => {
 
   tx.executeSql(
     `SELECT farm_id
-     FROM batches
-     WHERE batch_id = ?
-       AND deleted_at IS NULL
-     LIMIT 1`,
+      FROM batches
+      WHERE batch_id = ?
+      AND deleted_at IS NULL
+    LIMIT 1`,
     [batch_id],
     (_, batchResult) => {
       const batchRows = rowsToArray(batchResult.rows);
@@ -1724,13 +1724,13 @@ const resolveFeedRecordCosts = (tx, batch_id, records, callback) => {
         `SELECT LOWER(TRIM(COALESCE(feed_type, ''))) AS feed_type,
                 COALESCE(SUM(amount), 0) AS total_cost,
                 COALESCE(SUM(quantity_bought), 0) AS total_quantity
-         FROM expenses
-         WHERE farm_id = ?
-           AND COALESCE(expense_scope, 'batch') = 'farm'
-           AND deleted_at IS NULL
-           AND quantity_bought IS NOT NULL
-           AND quantity_bought > 0
-         GROUP BY LOWER(TRIM(COALESCE(feed_type, '')))`,
+        FROM expenses
+          WHERE farm_id = ?
+          AND COALESCE(expense_scope, 'batch') = 'farm'
+          AND deleted_at IS NULL
+          AND quantity_bought IS NOT NULL
+          AND quantity_bought > 0
+        GROUP BY LOWER(TRIM(COALESCE(feed_type, '')))`,
         [farmId],
         (_, purchaseResult) => {
           const purchaseRows = rowsToArray(purchaseResult.rows);
@@ -1925,8 +1925,8 @@ export const markVaccinationDueCompleted = (
   db.transaction(tx => {
     tx.executeSql(
       `UPDATE vaccination_records
-       SET due_completed_at = ?, synced = 0
-       WHERE vaccination_id = ?`,
+        SET due_completed_at = ?, synced = 0
+        WHERE vaccination_id = ?`,
       [completedAt, vaccination_id],
       () => {
         console.log('Vaccination due marked completed', vaccination_id);
@@ -1976,10 +1976,10 @@ export const getExpensesByBatchId = (batch_id, callback) => {
     tx.executeSql(
       `SELECT *,
               COALESCE(expense_scope, 'batch') AS expense_scope
-       FROM expenses
-       WHERE batch_id = ?
-         AND deleted_at IS NULL
-       ORDER BY expense_date DESC, expense_id DESC`,
+        FROM expenses
+        WHERE batch_id = ?
+        AND deleted_at IS NULL
+      ORDER BY expense_date DESC, expense_id DESC`,
       [batch_id],
       (_, result) => {
         const data = rowsToArray(result.rows);
@@ -1999,11 +1999,11 @@ export const getExpensesByFarmId = (farm_id, callback) => {
     tx.executeSql(
       `SELECT *,
               COALESCE(expense_scope, 'batch') AS expense_scope
-       FROM expenses
-       WHERE farm_id = ?
-         AND COALESCE(expense_scope, 'batch') = 'farm'
-         AND deleted_at IS NULL
-       ORDER BY expense_date DESC, expense_id DESC`,
+        FROM expenses
+        WHERE farm_id = ?
+        AND COALESCE(expense_scope, 'batch') = 'farm'
+        AND deleted_at IS NULL
+      ORDER BY expense_date DESC, expense_id DESC`,
       [farm_id],
       (_, result) => {
         const data = rowsToArray(result.rows);
@@ -2140,17 +2140,17 @@ export const getEggAvailabilityByBatchId = (batch_id, callback) => {
   db.transaction(tx => {
     tx.executeSql(
       `SELECT MAX(
-         COALESCE((SELECT SUM(eggs_collected) FROM egg_collections
-                   WHERE batch_id = ? AND deleted_at IS NULL), 0)
-         - COALESCE((SELECT SUM(COALESCE(eggs_broken, 0) + COALESCE(eggs_sold, 0)
+        COALESCE((SELECT SUM(eggs_collected) FROM egg_collections
+          WHERE batch_id = ? AND deleted_at IS NULL), 0)
+        - COALESCE((SELECT SUM(COALESCE(eggs_broken, 0) + COALESCE(eggs_sold, 0)
                                   + COALESCE(eggs_household, 0) + COALESCE(eggs_hatching, 0))
-                     FROM egg_collections WHERE batch_id = ? AND deleted_at IS NULL), 0)
-         - COALESCE((SELECT SUM(eggs_broken) FROM egg_breakage_records
-                     WHERE batch_id = ? AND deleted_at IS NULL), 0)
-         - COALESCE((SELECT SUM(quantity_sold) FROM sales
-                     WHERE batch_id = ? AND sale_type = 'eggs' AND deleted_at IS NULL), 0),
-         0
-       ) AS available_eggs`,
+          FROM egg_collections WHERE batch_id = ? AND deleted_at IS NULL), 0)
+        - COALESCE((SELECT SUM(eggs_broken) FROM egg_breakage_records
+            WHERE batch_id = ? AND deleted_at IS NULL), 0)
+        - COALESCE((SELECT SUM(quantity_sold) FROM sales
+            WHERE batch_id = ? AND sale_type = 'eggs' AND deleted_at IS NULL), 0),
+        0
+      ) AS available_eggs`,
       [batch_id, batch_id, batch_id, batch_id],
       (_, result) => callback(Number(result.rows.item(0)?.available_eggs || 0)),
       (_, error) => {
@@ -2173,8 +2173,8 @@ export const addEggBreakageRecord = (
   db.transaction(tx => {
     tx.executeSql(
       `INSERT INTO egg_breakage_records
-       (batch_id, breakage_date, eggs_broken, notes, synced)
-       VALUES (?, ?, ?, ?, 0)`,
+        (batch_id, breakage_date, eggs_broken, notes, synced)
+        VALUES (?, ?, ?, ?, 0)`,
       [batch_id, breakage_date, eggs_broken, notes || null],
       (_, result) => {
         console.log('Egg breakage record added', result.insertId);
